@@ -250,7 +250,7 @@ def run_simulation():
                     log_event_to_csv(start_date_str, start_time_str, duration_formatted, saved_image_path)
                     
                     # Log asynchronously to Supabase
-                    db.log_event_async(saved_image_path, start_date_str, simulated_duration, duration_formatted)
+                    db.log_event_async(saved_image_path, start_date_str, simulated_duration, start_time_str)
                     
                     # Reset variables
                     consecutive_detections = 0

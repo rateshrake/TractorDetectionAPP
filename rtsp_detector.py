@@ -571,7 +571,7 @@ def main():
                             log_event_to_csv(start_date_str, start_time_str, duration_formatted, saved_image_path)
                             
                             # 2. Log asynchronously to Supabase (Image Upload + Table Insert)
-                            db.log_event_async(saved_image_path, start_date_str, duration_secs, duration_formatted)
+                            db.log_event_async(saved_image_path, start_date_str, duration_secs, start_time_str)
                             
                             # Reset session variables
                             consecutive_detections = 0
