@@ -19,7 +19,7 @@ import cv2
 import time
 import numpy as np
 from datetime import datetime
-from rtsp_detector import draw_premium_box, draw_hud_overlay, log_event_to_csv, get_color_for_class, SHOW_LIVE_WINDOW, IMAGE_FORMAT, NTH_DETECTION_TO_CAPTURE
+from rtsp_detector import draw_premium_box, draw_hud_overlay, log_event_to_csv, get_color_for_class, SHOW_LIVE_WINDOW, IMAGE_FORMAT, NTH_DETECTION_TO_CAPTURE, ARRIVE_CONSECUTIVE_FRAMES, DEPART_CONSECUTIVE_FRAMES
 from db_manager import SupabaseManager
 
 
@@ -160,9 +160,9 @@ def run_simulation():
             
             if not is_present:
                 consecutive_detections += 1
-                print(f"[FRAME {frame_idx:02d}] Tractor detected! Consecutive: {consecutive_detections}/3")
+                print(f"[FRAME {frame_idx:02d}] Tractor detected! Consecutive: {consecutive_detections}/{ARRIVE_CONSECUTIVE_FRAMES}")
                 
-                if consecutive_detections == 3:
+                if consecutive_detections == ARRIVE_CONSECUTIVE_FRAMES:
                     is_present = True
                     timer_started_at = current_timestamp
                     last_seen_timestamp = current_timestamp
@@ -203,6 +203,14 @@ def run_simulation():
                         photo_saved_flag=True
                     )
                     
+                    # Check if the image needs downscaling to prevent Supabase "413 Payload Too Large" error
+                    h, w = annotated_frame.shape[:2]
+                    if w > 1280:
+                        scale = 1280.0 / w
+                        new_dim = (1280, int(h * scale))
+                        annotated_frame = cv2.resize(annotated_frame, new_dim, interpolation=cv2.INTER_AREA)
+                        print(f" >>> [IMAGE COMPRESSION] Downscaled visual frame from {w}x{h} to 1280x{new_dim[1]} for database upload.")
+                        
                     ext = ".png" if IMAGE_FORMAT == "PNG" else ".jpg"
                     filename = f"tractor_mock_{current_date_obj.strftime('%Y%m%d_%H%M%S')}{ext}"
                     saved_image_path = os.path.join(OUTPUT_DIR, filename)
@@ -219,9 +227,9 @@ def run_simulation():
         else:
             if is_present:
                 consecutive_misses += 1
-                print(f"[FRAME {frame_idx:02d}] Tractor missing! Consecutive misses: {consecutive_misses}/3")
+                print(f"[FRAME {frame_idx:02d}] Tractor missing! Consecutive misses: {consecutive_misses}/{DEPART_CONSECUTIVE_FRAMES}")
                 
-                if consecutive_misses == 3:
+                if consecutive_misses == DEPART_CONSECUTIVE_FRAMES:
                     is_present = False
                     
                     # Duration calculation
