@@ -17,6 +17,7 @@ ENV/
 
 # Output directory containing captured tractor images
 detected/
+archives/
 
 # Model weights
 *.pt
