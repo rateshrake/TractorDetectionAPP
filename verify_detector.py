@@ -19,7 +19,7 @@ import cv2
 import time
 import numpy as np
 from datetime import datetime
-from rtsp_detector import draw_premium_box, draw_hud_overlay, log_event_to_csv, get_color_for_class, SHOW_LIVE_WINDOW, IMAGE_FORMAT
+from rtsp_detector import draw_premium_box, draw_hud_overlay, log_event_to_csv, get_color_for_class, SHOW_LIVE_WINDOW, IMAGE_FORMAT, NTH_DETECTION_TO_CAPTURE
 from db_manager import SupabaseManager
 
 
@@ -169,7 +169,7 @@ def run_simulation():
                     start_date_str = current_date_obj.strftime("%Y-%m-%d")
                     start_time_str = current_date_obj.strftime("%H:%M:%S")
                     photo_captured = False
-                    saved_image_path = "Pending (requires 5 consecutive frames)"
+                    saved_image_path = f"Pending (requires {NTH_DETECTION_TO_CAPTURE} consecutive frames)"
                     print(f" >>> [EVENT] TIMER STARTED! Tractor arrival confirmed at {start_time_str}")
             
             else:
@@ -177,7 +177,7 @@ def run_simulation():
                 last_seen_timestamp = current_timestamp
                 print(f"[FRAME {frame_idx:02d}] Tractor active. Consecutive: {consecutive_detections}")
                 
-                if consecutive_detections >= 5 and not photo_captured:
+                if consecutive_detections >= NTH_DETECTION_TO_CAPTURE and not photo_captured:
                     photo_captured = True
                     
                     # Create saved photo copy

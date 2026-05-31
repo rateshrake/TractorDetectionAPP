@@ -63,6 +63,8 @@ SHOW_SAVED_HUD = os.getenv("SHOW_SAVED_HUD", "True").strip().lower() == "true"
 # Server UI & Image Compression Toggles
 SHOW_LIVE_WINDOW = os.getenv("SHOW_LIVE_WINDOW", "True").strip().lower() == "true"
 IMAGE_FORMAT = os.getenv("IMAGE_FORMAT", "PNG").strip().upper()
+NTH_DETECTION_TO_CAPTURE = int(os.getenv("NTH_DETECTION_TO_CAPTURE", "5"))
+
 
 
 # Outputs Folder
@@ -474,7 +476,7 @@ def main():
                             start_date_str = current_date_obj.strftime("%Y-%m-%d")
                             start_time_str = current_date_obj.strftime("%H:%M:%S")
                             photo_captured = False
-                            saved_image_path = "Pending (requires 5 total frames)"
+                            saved_image_path = f"Pending (requires {NTH_DETECTION_TO_CAPTURE} total frames)"
                             session_detections_count = 3  # Starts with the 3 entry frames
                             
                             print("=" * 60)
@@ -488,8 +490,8 @@ def main():
                         last_seen_timestamp = current_timestamp
                         session_detections_count += 1
                         
-                        # Save photo on the 5th TOTAL detection of the active session
-                        if session_detections_count >= 5 and not photo_captured:
+                        # Save photo on the Nth TOTAL detection of the active session
+                        if session_detections_count >= NTH_DETECTION_TO_CAPTURE and not photo_captured:
                             photo_captured = True
                             
                             # Prepare visual frame to save
