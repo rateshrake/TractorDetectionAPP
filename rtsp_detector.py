@@ -526,7 +526,8 @@ def main():
                                 annotated_frame = cv2.resize(annotated_frame, new_dim, interpolation=cv2.INTER_AREA)
                                 print(f"[IMAGE COMPRESSION] Downscaled visual frame from {w}x{h} to 1280x{new_dim[1]} for database upload.")
                                 
-                            ext = ".png" if IMAGE_FORMAT == "PNG" else ".jpg"
+                            ext_map = {"WEBP": ".webp", "PNG": ".png", "JPG": ".jpg", "JPEG": ".jpg"}
+                            ext = ext_map.get(IMAGE_FORMAT, ".webp")
                             filename = f"tractor_{current_date_obj.strftime('%Y%m%d_%H%M%S')}{ext}"
                             saved_image_path = os.path.join(OUTPUT_DIR, filename)
                             
@@ -534,6 +535,9 @@ def main():
                             if IMAGE_FORMAT == "PNG":
                                 # Save with maximum lossless PNG compression (Level 9: smallest size, zero quality loss)
                                 cv2.imwrite(saved_image_path, annotated_frame, [int(cv2.IMWRITE_PNG_COMPRESSION), 9])
+                            elif IMAGE_FORMAT == "WEBP":
+                                # Save with high quality WebP compression (Quality 90: extreme compression with 90% quality retention)
+                                cv2.imwrite(saved_image_path, annotated_frame, [int(cv2.IMWRITE_WEBP_QUALITY), 90])
                             else:
                                 # Save with high quality JPEG compression (Quality 95)
                                 cv2.imwrite(saved_image_path, annotated_frame, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
