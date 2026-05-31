@@ -1,0 +1,24 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment configurations (credentials)
+.env
+.env.local
+.venv
+venv/
+ENV/
+
+# Large media files (videos)
+*.mp4
+*.avi
+*.mkv
+
+# Output directory containing captured tractor images
+detected/
+
+# Model weights
+*.pt
+best.pt
+yolov8n.pt
